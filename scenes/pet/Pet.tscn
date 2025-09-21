@@ -1,0 +1,63 @@
+[gd_scene load_steps=9 format=3 uid="uid://g4pal7afyefp"]
+
+[ext_resource type="Script" uid="uid://cksdobcj48oe6" path="res://scripts/Pet.gd" id="1_5biqo"]
+[ext_resource type="Texture2D" uid="uid://djbn7jx0400qh" path="res://assets/sprites/pet_sprites/animations/octopus_idle.png" id="2_5biqo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_audy3"]
+atlas = ExtResource("2_5biqo")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3wxa"]
+atlas = ExtResource("2_5biqo")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cnu4h"]
+atlas = ExtResource("2_5biqo")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k5m6b"]
+atlas = ExtResource("2_5biqo")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gkos5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_audy3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3wxa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cnu4h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k5m6b")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fboss"]
+size = Vector2(64, 64)
+
+[node name="Pet" type="Node2D"]
+script = ExtResource("1_5biqo")
+
+[node name="PetSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_gkos5")
+animation = &"idle"
+autoplay = "idle"
+frame = 3
+frame_progress = 1.0
+
+[node name="ClickArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClickArea"]
+shape = SubResource("RectangleShape2D_fboss")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="PetStats" type="Node" parent="."]

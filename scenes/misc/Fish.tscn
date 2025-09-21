@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://bv22dh8pko8bq"]
+
+[ext_resource type="Script" uid="uid://byqqv1xlilpnf" path="res://scripts/Fish.gd" id="1_hgwn8"]
+[ext_resource type="Texture2D" uid="uid://2i5qx5nngiej" path="res://assets/sprites/fish/fish01.png" id="2_djxqh"]
+
+[node name="Fish" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_hgwn8")
+
+[node name="Fish" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_djxqh")

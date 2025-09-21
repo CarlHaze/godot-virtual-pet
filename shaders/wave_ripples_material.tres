@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://bbsyqhfc5ke6i"]
+
+[ext_resource type="Shader" uid="uid://c3cosk6ul37ra" path="res://shaders/wave_ripples.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/wave_speed = 0.1
+shader_parameter/wave_amplitude = 0.01
+shader_parameter/wave_frequency = 3.0
+shader_parameter/ripple_count = 4.0
+shader_parameter/base_color = Color(1.540184e-06, 0.41998574, 0.57878166, 1)

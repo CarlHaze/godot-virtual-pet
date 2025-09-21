@@ -1,0 +1,128 @@
+[gd_scene load_steps=9 format=3 uid="uid://dawleivuw4ung"]
+
+[ext_resource type="Texture2D" uid="uid://djbn7jx0400qh" path="res://assets/sprites/pet_sprites/animations/octopus_idle.png" id="1_gduy4"]
+[ext_resource type="Script" uid="uid://igx6b7pia13a" path="res://scripts/PetNaming.gd" id="1_i65ml"]
+[ext_resource type="FontFile" uid="uid://dmwppl0snpbn6" path="res://assets/fonts/PatrickHand-Regular.ttf" id="2_5v5cj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i65ml"]
+atlas = ExtResource("1_gduy4")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5v5cj"]
+atlas = ExtResource("1_gduy4")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n2i3s"]
+atlas = ExtResource("1_gduy4")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jcc8n"]
+atlas = ExtResource("1_gduy4")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cdasw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i65ml")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5v5cj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n2i3s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jcc8n")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="PetNaming" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_i65ml")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.34407577, 0.34407574, 0.34407574, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+alignment = 1
+
+[node name="WelcomeLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_5v5cj")
+theme_override_font_sizes/font_size = 25
+text = "Welcome! Your pet has hatched!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PetPreview" type="Control" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CenterContainer/VBoxContainer/PetPreview"]
+texture_filter = 1
+position = Vector2(169, 62)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_cdasw")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="NameContainer" type="VBoxContainer" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer/NameContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_5v5cj")
+theme_override_font_sizes/font_size = 25
+text = "What would you like to name your pet?"
+
+[node name="NameInput" type="LineEdit" parent="CenterContainer/VBoxContainer/NameContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_5v5cj")
+theme_override_font_sizes/font_size = 25
+placeholder_text = "Enter pet name..."
+alignment = 1
+max_length = 15
+clear_button_enabled = true
+
+[node name="ButtonContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RandomButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_5v5cj")
+theme_override_font_sizes/font_size = 25
+text = "Random Name"
+
+[node name="ConfirmButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_5v5cj")
+theme_override_font_sizes/font_size = 25
+text = "Confirm"

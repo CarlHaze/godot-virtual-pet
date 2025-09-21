@@ -1,0 +1,114 @@
+[gd_scene load_steps=12 format=3 uid="uid://diexcgnadusdu"]
+
+[ext_resource type="Script" uid="uid://ce3eirc1ipj4f" path="res://scripts/GameManager.gd" id="1_hyk8p"]
+[ext_resource type="PackedScene" uid="uid://cpv1fot85gvsa" path="res://scenes/ui/StatusDisplay.tscn" id="1_iuonh"]
+[ext_resource type="FontFile" uid="uid://dmwppl0snpbn6" path="res://assets/fonts/PatrickHand-Regular.ttf" id="2_k2fmo"]
+[ext_resource type="Material" uid="uid://bbsyqhfc5ke6i" path="res://shaders/wave_ripples_material.tres" id="3_wave"]
+[ext_resource type="Script" uid="uid://co8k5rx1cj53h" path="res://scripts/FishSpawner.gd" id="5_ouso4"]
+[ext_resource type="PackedScene" uid="uid://bv22dh8pko8bq" path="res://scenes/misc/Fish.tscn" id="6_blune"]
+[ext_resource type="Texture2D" uid="uid://2i5qx5nngiej" path="res://assets/sprites/fish/fish01.png" id="7_th5th"]
+[ext_resource type="Texture2D" uid="uid://clqoydquv5ij8" path="res://assets/sprites/fish/fish02.png" id="8_7smn1"]
+[ext_resource type="Texture2D" uid="uid://dx0btg2nrd7f4" path="res://assets/sprites/fish/fish03.png" id="9_raeie"]
+[ext_resource type="Texture2D" uid="uid://b81n42oeoexjw" path="res://assets/sprites/fish/fish04.png" id="10_hxu8e"]
+[ext_resource type="Texture2D" uid="uid://dwfbw3gdvci75" path="res://assets/sprites/fish/fish05.png" id="11_nvumn"]
+
+[node name="Main" type="Control"]
+custom_minimum_size = Vector2(480, 320)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameCanvas" type="Control" parent="."]
+custom_minimum_size = Vector2(480, 320)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -160.0
+offset_right = 240.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="GameCanvas"]
+material = ExtResource("3_wave")
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1.540184e-06, 0.41998574, 0.57878166, 1)
+
+[node name="GameUI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatusDisplay" parent="GameUI" instance=ExtResource("1_iuonh")]
+layout_mode = 1
+offset_top = 5.0
+offset_bottom = 65.0
+
+[node name="BottomBar" type="Control" parent="GameUI"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ButtonContainer" type="HBoxContainer" parent="GameUI/BottomBar"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -125.0
+offset_bottom = -64.99997
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+
+[node name="FeedButton" type="Button" parent="GameUI/BottomBar/ButtonContainer"]
+custom_minimum_size = Vector2(60, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_k2fmo")
+text = "Feed"
+
+[node name="PlayButton" type="Button" parent="GameUI/BottomBar/ButtonContainer"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_k2fmo")
+text = "Play"
+
+[node name="CleanButton" type="Button" parent="GameUI/BottomBar/ButtonContainer"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_k2fmo")
+text = "Clean"
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("1_hyk8p")
+
+[node name="FishSpawner" type="Node" parent="." node_paths=PackedStringArray("background_node")]
+script = ExtResource("5_ouso4")
+fish_scene = ExtResource("6_blune")
+fish_textures = Array[Texture2D]([ExtResource("7_th5th"), ExtResource("8_7smn1"), ExtResource("9_raeie"), ExtResource("10_hxu8e"), ExtResource("11_nvumn")])
+background_node = NodePath("../GameCanvas/Background")
+max_concurrent_fish = 10
+
+[node name="Timer" type="Timer" parent="FishSpawner"]

@@ -1,0 +1,156 @@
+extends Control
+class_name StatusDisplay
+
+# Node references for labels
+@onready var pet_name_label = $HBoxContainer/PetNameLabel
+@onready var happiness_value = $HBoxContainer/HappinessContainer/HappinessValue
+@onready var hunger_value = $HBoxContainer/HungerContainer/HungerValue
+@onready var boredom_value = $HBoxContainer/BoredomContainer/BoredomValue
+@onready var age_value = $HBoxContainer/AgeContainer/AgeValue
+
+# Current stat values (0-100 scale except age)
+var current_pet_name: String = "Unknown Pet"
+var current_happiness: int = 100
+var current_hunger: int = 100
+var current_boredom: int = 0
+var current_age_hours: int = 0
+
+func _ready():
+	update_all_displays()
+
+func update_all_displays():
+	"""Update all status displays with current values"""
+	update_pet_name(current_pet_name)
+	update_happiness(current_happiness)
+	update_hunger(current_hunger)
+	update_boredom(current_boredom)
+	update_age(current_age_hours)
+
+# Individual update functions
+func update_pet_name(pet_name: String):
+	"""Update the pet name display"""
+	current_pet_name = pet_name
+	if pet_name_label:
+		pet_name_label.text = pet_name
+
+func update_happiness(value: int):
+	"""Update happiness display (0-100)"""
+	current_happiness = clamp(value, 0, 100)
+	if happiness_value:
+		happiness_value.text = str(current_happiness)
+		# Change color based on value
+		if current_happiness >= 80:
+			happiness_value.modulate = Color.GREEN
+		elif current_happiness >= 50:
+			happiness_value.modulate = Color.YELLOW
+		else:
+			happiness_value.modulate = Color.RED
+
+func update_hunger(value: int):
+	"""Update hunger display (0-100, where 100 = full, 0 = starving)"""
+	current_hunger = clamp(value, 0, 100)
+	if hunger_value:
+		hunger_value.text = str(current_hunger)
+		# Change color based on value (opposite of happiness - low hunger is bad)
+		if current_hunger >= 80:
+			hunger_value.modulate = Color.GREEN
+		elif current_hunger >= 30:
+			hunger_value.modulate = Color.YELLOW
+		else:
+			hunger_value.modulate = Color.RED
+
+func update_boredom(value: int):
+	"""Update boredom display (0-100, where 0 = entertained, 100 = very bored)"""
+	current_boredom = clamp(value, 0, 100)
+	if boredom_value:
+		boredom_value.text = str(current_boredom)
+		# Change color based on value (high boredom is bad)
+		if current_boredom <= 20:
+			boredom_value.modulate = Color.GREEN
+		elif current_boredom <= 60:
+			boredom_value.modulate = Color.YELLOW
+		else:
+			boredom_value.modulate = Color.RED
+
+func update_age(hours: int):
+	"""Update age display"""
+	current_age_hours = max(hours, 0)
+	if age_value:
+		if current_age_hours < 24:
+			age_value.text = str(current_age_hours) + "h"
+		else:
+			var days = current_age_hours / 24
+			var remaining_hours = current_age_hours % 24
+			if remaining_hours > 0:
+				age_value.text = str(days) + "d " + str(remaining_hours) + "h"
+			else:
+				age_value.text = str(days) + "d"
+		age_value.modulate = Color.WHITE  # Age doesn't change color
+
+# Convenience functions for common operations
+func increase_happiness(amount: int):
+	"""Increase happiness by amount"""
+	update_happiness(current_happiness + amount)
+
+func decrease_happiness(amount: int):
+	"""Decrease happiness by amount"""
+	update_happiness(current_happiness - amount)
+
+func increase_hunger(amount: int):
+	"""Increase hunger (feed pet)"""
+	update_hunger(current_hunger + amount)
+
+func decrease_hunger(amount: int):
+	"""Decrease hunger (pet gets hungry)"""
+	update_hunger(current_hunger - amount)
+
+func increase_boredom(amount: int):
+	"""Increase boredom (pet gets more bored)"""
+	update_boredom(current_boredom + amount)
+
+func decrease_boredom(amount: int):
+	"""Decrease boredom (pet gets entertained)"""
+	update_boredom(current_boredom - amount)
+
+func age_pet(hours: int):
+	"""Age the pet by specified hours"""
+	update_age(current_age_hours + hours)
+
+# Getters for current values
+func get_current_happiness() -> int:
+	return current_happiness
+
+func get_current_hunger() -> int:
+	return current_hunger
+
+func get_current_boredom() -> int:
+	return current_boredom
+
+func get_current_age_hours() -> int:
+	return current_age_hours
+
+# Status checking functions
+func is_pet_happy() -> bool:
+	return current_happiness >= 70
+
+func is_pet_hungry() -> bool:
+	return current_hunger <= 30
+
+func is_pet_bored() -> bool:
+	return current_boredom >= 70
+
+func get_pet_status() -> String:
+	"""Get a summary of the pet's current status"""
+	var status_parts = []
+	
+	if is_pet_hungry():
+		status_parts.append("Hungry")
+	if is_pet_bored():
+		status_parts.append("Bored")
+	if not is_pet_happy():
+		status_parts.append("Unhappy")
+	
+	if status_parts.is_empty():
+		return "Content"
+	else:
+		return " & ".join(status_parts)

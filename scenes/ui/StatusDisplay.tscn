@@ -1,0 +1,119 @@
+[gd_scene load_steps=3 format=3 uid="uid://cpv1fot85gvsa"]
+
+[ext_resource type="Script" uid="uid://gucgjyy7fyrr" path="res://scripts/StatusDisplay.gd" id="1_ky1iu"]
+[ext_resource type="FontFile" uid="uid://dmwppl0snpbn6" path="res://assets/fonts/PatrickHand-Regular.ttf" id="2_ky1iu"]
+
+[node name="StatusDisplay" type="Control"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+script = ExtResource("1_ky1iu")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 7.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="PetNameLabel" type="Label" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "Name"
+horizontal_alignment = 1
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="HappinessContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="HappinessTitle" type="Label" parent="HBoxContainer/HappinessContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "Happiness"
+horizontal_alignment = 1
+
+[node name="HappinessValue" type="Label" parent="HBoxContainer/HappinessContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "100"
+horizontal_alignment = 1
+
+[node name="VSeparator2" type="VSeparator" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="HungerContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="HungerTitle" type="Label" parent="HBoxContainer/HungerContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "Hunger"
+horizontal_alignment = 1
+
+[node name="HungerValue" type="Label" parent="HBoxContainer/HungerContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "100"
+horizontal_alignment = 1
+
+[node name="VSeparator3" type="VSeparator" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="BoredomContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="BoredomTitle" type="Label" parent="HBoxContainer/BoredomContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "Boredom"
+horizontal_alignment = 1
+
+[node name="BoredomValue" type="Label" parent="HBoxContainer/BoredomContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "100"
+horizontal_alignment = 1
+
+[node name="VSeparator4" type="VSeparator" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="AgeContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="AgeTitle" type="Label" parent="HBoxContainer/AgeContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "Age"
+horizontal_alignment = 1
+
+[node name="AgeValue" type="Label" parent="HBoxContainer/AgeContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "0hr"
+horizontal_alignment = 1
