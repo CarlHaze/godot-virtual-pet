@@ -7,6 +7,7 @@ var current_happiness: int = 100
 var current_hunger: int = 100
 var current_boredom: int = 0
 var current_age_hours: int = 0
+var current_dirt_level: int = 0
 
 func _ready():
 	update_all_displays()
@@ -18,6 +19,7 @@ func update_all_displays():
 	update_hunger(current_hunger)
 	update_boredom(current_boredom)
 	update_age(current_age_hours)
+	update_dirt_level(current_dirt_level)
 
 # Individual update functions
 func update_pet_name(pet_name: String):
@@ -100,6 +102,23 @@ func update_age(hours: int):
 	else:
 		print("ERROR: AgeValue not found!")
 
+func update_dirt_level(value: int):
+	"""Update dirt level display (0-100, where 0 = clean, 100 = very dirty)"""
+	current_dirt_level = clamp(value, 0, 100)
+	var label = get_node_or_null("HBoxContainer/DirtContainer/DirtValue")
+	if label:
+		label.text = str(current_dirt_level)
+		# Change color based on value (low dirt is good)
+		if current_dirt_level <= 20:
+			label.modulate = Color.GREEN
+		elif current_dirt_level <= 60:
+			label.modulate = Color.YELLOW
+		else:
+			label.modulate = Color.RED
+		print("Updated dirt level to: ", current_dirt_level)
+	else:
+		print("ERROR: DirtValue not found!")
+
 # Convenience functions for common operations
 func increase_happiness(amount: int):
 	"""Increase happiness by amount"""
@@ -142,6 +161,9 @@ func get_current_boredom() -> int:
 func get_current_age_hours() -> int:
 	return current_age_hours
 
+func get_current_dirt_level() -> int:
+	return current_dirt_level
+
 # Status checking functions
 func is_pet_happy() -> bool:
 	return current_happiness >= 70
@@ -152,17 +174,22 @@ func is_pet_hungry() -> bool:
 func is_pet_bored() -> bool:
 	return current_boredom >= 70
 
+func is_pet_dirty() -> bool:
+	return current_dirt_level >= 70
+
 func get_pet_status() -> String:
 	"""Get a summary of the pet's current status"""
 	var status_parts = []
-	
+
 	if is_pet_hungry():
 		status_parts.append("Hungry")
 	if is_pet_bored():
 		status_parts.append("Bored")
+	if is_pet_dirty():
+		status_parts.append("Dirty")
 	if not is_pet_happy():
 		status_parts.append("Unhappy")
-	
+
 	if status_parts.is_empty():
 		return "Content"
 	else:

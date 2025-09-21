@@ -211,16 +211,18 @@ func update_status_display():
 		var pet_hunger = current_pet.get_hunger()
 		var pet_boredom = current_pet.get_boredom()
 		var pet_age = current_pet.get_age_hours()
-		
-		print("Updating status - Name: '", pet_name, "', Happiness: ", pet_happiness, ", Hunger: ", pet_hunger, ", Boredom: ", pet_boredom, ", Age: ", pet_age)
-		
+		var pet_dirt = current_pet.get_dirt_level()
+
+		print("Updating status - Name: '", pet_name, "', Happiness: ", pet_happiness, ", Hunger: ", pet_hunger, ", Boredom: ", pet_boredom, ", Age: ", pet_age, ", Dirt: ", pet_dirt)
+
 		# Update all values
 		status_display.update_pet_name(pet_name)
 		status_display.update_happiness(pet_happiness)
 		status_display.update_hunger(pet_hunger)
 		status_display.update_boredom(pet_boredom)
 		status_display.update_age(pet_age)
-		
+		status_display.update_dirt_level(pet_dirt)
+
 		print("Status display updated successfully!")
 
 # Button handlers - now delegate to Pet scene

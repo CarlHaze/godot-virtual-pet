@@ -107,6 +107,8 @@ script = ExtResource("1_hyk8p")
 [node name="FishSpawner" type="Node" parent="." node_paths=PackedStringArray("background_node")]
 script = ExtResource("5_ouso4")
 fish_scene = ExtResource("6_blune")
+spawn_interval_min = 1.0
+spawn_interval_max = 2.0
 fish_textures = Array[Texture2D]([ExtResource("7_th5th"), ExtResource("8_7smn1"), ExtResource("9_raeie"), ExtResource("10_hxu8e"), ExtResource("11_nvumn")])
 background_node = NodePath("../GameCanvas/Background")
 max_concurrent_fish = 10

@@ -24,6 +24,7 @@ var happiness: int = 100
 var hunger: int = 100
 var boredom: int = 0
 var age_hours: int = 0
+var dirt_level: int = 0  # 0 = clean, 100 = very dirty
 
 # Stat decay timers
 var stat_update_timer: float = 0.0
@@ -61,6 +62,7 @@ signal stats_changed
 func _ready():
 	setup_pet()
 	connect_signals()
+	setup_dirt_shader()
 
 func setup_pet():
 	"""Initialize the pet with correct sprite and settings"""
@@ -184,6 +186,14 @@ func _process(delta):
 	if distance_to_target > 5.0:  # Small threshold to avoid jittering
 		var direction = (target_position - position).normalized()
 		position += direction * movement_speed * delta
+
+		# Flip sprite based on movement direction
+		if direction.x < 0:
+			# Moving left - flip sprite
+			sprite.flip_h = true
+		elif direction.x > 0:
+			# Moving right - don't flip sprite (face right)
+			sprite.flip_h = false
 	else:
 		# Reached target, choose a new one
 		choose_new_target()
@@ -207,20 +217,24 @@ func update_stats(delta):
 	if stat_update_timer >= stat_update_interval:
 		# Hunger decreases over time
 		hunger = max(hunger - 5, 0)
-		
+
 		# Boredom increases over time
 		boredom = min(boredom + 3, 100)
-		
+
+		# Dirt accumulates slowly over time
+		dirt_level = min(dirt_level + 1, 100)  # Gets dirty slowly
+		update_dirt_shader()
+
 		# Happiness decreases if pet is hungry or very bored
 		if hunger < 30 or boredom > 70:
 			happiness = max(happiness - 8, 0)
 		elif hunger > 80 and boredom < 30:
 			# Pet is well-fed and entertained, slight happiness boost
 			happiness = min(happiness + 2, 100)
-		
+
 		stat_update_timer = 0.0
-		print(pet_name, " stats - Happiness:", happiness, " Hunger:", hunger, " Boredom:", boredom)
-		
+		print(pet_name, " stats - Happiness:", happiness, " Hunger:", hunger, " Boredom:", boredom, " Dirt:", dirt_level)
+
 		# Emit signal to update UI
 		emit_signal("stats_changed")
 
@@ -261,8 +275,10 @@ func play_with_pet():
 func clean_pet():
 	"""Clean the pet"""
 	print(pet_name, " is getting cleaned!")
-	# Cleaning increases happiness slightly
+	# Cleaning increases happiness slightly and removes dirt
 	happiness = min(happiness + 5, 100)
+	dirt_level = 0  # Reset dirt level to clean
+	update_dirt_shader()
 	emit_signal("pet_cleaned")
 	emit_signal("stats_changed")
 	play_interaction_animation("clean")
@@ -376,3 +392,25 @@ func change_pet_type(new_type: PetType):
 	load_sprite_for_current_state()  # Only call this when actually changing types
 	setup_collision_area()
 	generate_name_if_needed()
+
+# Dirt shader functions
+func setup_dirt_shader():
+	"""Set up the dirt accumulation shader on the pet sprite"""
+	var dirt_shader = load("res://shaders/dirt_accumulation.gdshader")
+	if dirt_shader and sprite:
+		var shader_material = ShaderMaterial.new()
+		shader_material.shader = dirt_shader
+		shader_material.set_shader_parameter("dirt_level", dirt_level / 100.0)
+		sprite.material = shader_material
+		print("Dirt shader applied to ", pet_name)
+	else:
+		print("Failed to load dirt shader or sprite not found")
+
+func update_dirt_shader():
+	"""Update the dirt level parameter in the shader"""
+	if sprite and sprite.material and sprite.material is ShaderMaterial:
+		sprite.material.set_shader_parameter("dirt_level", dirt_level / 100.0)
+
+func get_dirt_level() -> int:
+	"""Get the current dirt level"""
+	return dirt_level

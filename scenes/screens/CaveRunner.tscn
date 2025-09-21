@@ -1,0 +1,228 @@
+[gd_scene load_steps=11 format=3 uid="uid://dls0ugvs8wa0v"]
+
+[ext_resource type="Script" uid="uid://dvh25al3nrxdg" path="res://scripts/CaveRunner.gd" id="1_e56e7"]
+[ext_resource type="Script" uid="uid://b80ll275h6byi" path="res://scripts/Player.gd" id="2_docdx"]
+[ext_resource type="Texture2D" uid="uid://djbn7jx0400qh" path="res://assets/sprites/pet_sprites/animations/octopus_idle.png" id="3_e6o3l"]
+[ext_resource type="FontFile" uid="uid://dmwppl0snpbn6" path="res://assets/fonts/PatrickHand-Regular.ttf" id="4_e6o3l"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nkf5o"]
+atlas = ExtResource("3_e6o3l")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hyqox"]
+atlas = ExtResource("3_e6o3l")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dx6uc"]
+atlas = ExtResource("3_e6o3l")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xasji"]
+atlas = ExtResource("3_e6o3l")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_q5xhw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nkf5o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hyqox")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dx6uc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xasji")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_docdx"]
+size = Vector2(48, 48)
+
+[node name="CaveRunner" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_e56e7")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0.32993272, 1)
+
+[node name="GameArea" type="Control" parent="."]
+custom_minimum_size = Vector2(480, 320)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameBackground" type="ColorRect" parent="GameArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.050980393, 0.05882353, 1)
+
+[node name="CoinsContainer" type="Control" parent="GameArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CaveContainer" type="Control" parent="GameArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player" type="RigidBody2D" parent="GameArea"]
+position = Vector2(100, 160)
+script = ExtResource("2_docdx")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="GameArea/Player"]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_q5xhw")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GameArea/Player"]
+shape = SubResource("RectangleShape2D_docdx")
+
+[node name="UI" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 111.0
+grow_horizontal = 2
+alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/HBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_e6o3l")
+theme_override_font_sizes/font_size = 25
+text = "Score"
+horizontal_alignment = 1
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="UI"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 181.0
+offset_bottom = 115.0
+theme_override_constants/separation = 10
+
+[node name="Instructions" type="Label" parent="UI/HBoxContainer2"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_e6o3l")
+theme_override_font_sizes/font_size = 25
+text = "Arrow Keys to Move
+Collect Coins
+Avoid Walls!"
+horizontal_alignment = 1
+
+[node name="GameOverUI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameOverPanel" type="Panel" parent="GameOverUI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameOverUI/GameOverPanel"]
+custom_minimum_size = Vector2(550, 500)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -275.0
+offset_top = -317.0
+offset_right = 275.0
+offset_bottom = 183.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="GameOverLabel" type="Label" parent="GameOverUI/GameOverPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Game Over"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="GameOverUI/GameOverPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Final Score"
+horizontal_alignment = 1
+
+[node name="ButtonContainer" type="HBoxContainer" parent="GameOverUI/GameOverPanel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -67.0
+offset_top = -326.0
+offset_right = 67.0
+offset_bottom = -283.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+
+[node name="RestartButton" type="Button" parent="GameOverUI/GameOverPanel/ButtonContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_e6o3l")
+theme_override_font_sizes/font_size = 25
+text = "Restart"
+
+[node name="MenuButton" type="Button" parent="GameOverUI/GameOverPanel/ButtonContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_e6o3l")
+theme_override_font_sizes/font_size = 25
+text = "Menu"

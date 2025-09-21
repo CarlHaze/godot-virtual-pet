@@ -99,6 +99,28 @@ horizontal_alignment = 1
 [node name="VSeparator4" type="VSeparator" parent="HBoxContainer"]
 layout_mode = 2
 
+[node name="DirtContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="DirtTitle" type="Label" parent="HBoxContainer/DirtContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "Dirt"
+horizontal_alignment = 1
+
+[node name="DirtValue" type="Label" parent="HBoxContainer/DirtContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ky1iu")
+theme_override_font_sizes/font_size = 25
+text = "100"
+horizontal_alignment = 1
+
+[node name="VSeparator5" type="VSeparator" parent="HBoxContainer"]
+layout_mode = 2
+
 [node name="AgeContainer" type="VBoxContainer" parent="HBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 2
