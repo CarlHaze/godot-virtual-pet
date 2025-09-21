@@ -28,8 +28,8 @@ var coins = []
 var last_cave_x = 0
 
 # Cave generation
-var cave_top_height = CAVE_HEIGHT / 2 - MIN_OPENING / 2
-var cave_bottom_height = CAVE_HEIGHT / 2 + MIN_OPENING / 2
+var cave_top_points = []
+var cave_bottom_points = []
 var noise: FastNoiseLite
 
 func _ready():
@@ -64,13 +64,15 @@ func setup_noise():
 	"""Setup noise for cave generation"""
 	noise = FastNoiseLite.new()
 	noise.seed = randi()
-	noise.frequency = 0.01
+	noise.frequency = 0.02  # Higher frequency for more variation
 	noise.noise_type = FastNoiseLite.TYPE_PERLIN
 
 func generate_initial_cave():
 	"""Generate the initial cave segments"""
-	for i in range(20):
-		generate_cave_segment(i * 25)
+	for i in range(40):
+		var x = i * 25
+		generate_tunnel_points(x)
+	build_tunnel_walls()
 
 func _process(delta):
 	if is_game_over:
@@ -127,60 +129,108 @@ func handle_player_movement(delta):
 	player.position.x = clamp(player.position.x, 20, CAVE_WIDTH - 20)
 	player.position.y = clamp(player.position.y, 20, CAVE_HEIGHT - 20)
 
-func generate_cave_segment(x_position: float):
-	"""Generate a new cave segment at the given x position"""
-	var segment_width = 30  # Smaller segments for better continuity
+func generate_tunnel_points(x_position: float):
+	"""Generate tunnel top and bottom points with real obstacles"""
+	# Create dramatic terrain with obstacles
+	var terrain_noise = noise.get_noise_1d(x_position * 0.02)
+	var obstacle_noise = noise.get_noise_1d(x_position * 0.05 + 1000)
 
-	# Use noise to vary cave opening
-	var noise_value = noise.get_noise_1d(x_position * 0.01)  # Scale noise input
-	var opening_height = MIN_OPENING + (noise_value + 1.0) * 0.5 * (MAX_OPENING - MIN_OPENING)
+	# Base tunnel center that moves up and down dramatically
+	var center_y = CAVE_HEIGHT / 2 + terrain_noise * 100
 
-	# Smooth transition from previous segment
-	var target_center = CAVE_HEIGHT / 2 + noise.get_noise_1d(x_position * 0.005) * 40  # Reduced multiplier
+	# Variable opening size
+	var size_noise = noise.get_noise_1d(x_position * 0.03 + 2000)
+	var opening_height = MIN_OPENING + (size_noise + 1.0) * 0.5 * (MAX_OPENING - MIN_OPENING)
 
-	# Ensure we don't go too far from center
-	target_center = clamp(target_center, opening_height/2 + 20, CAVE_HEIGHT - opening_height/2 - 20)
+	# Create obstacles by making the tunnel zigzag or have bumps
+	if obstacle_noise > 0.5:
+		# Create ceiling obstacles (stalactites)
+		var obstacle_height = (obstacle_noise - 0.5) * 60
+		opening_height -= obstacle_height
+		center_y += obstacle_height * 0.3  # Shift tunnel down slightly
+	elif obstacle_noise < -0.5:
+		# Create floor obstacles (stalagmites)
+		var obstacle_height = (-obstacle_noise - 0.5) * 60
+		opening_height -= obstacle_height
+		center_y -= obstacle_height * 0.3  # Shift tunnel up slightly
 
-	# Create top wall
-	var top_wall = create_wall_segment(
-		Vector2(x_position, 0),
-		Vector2(segment_width, target_center - opening_height / 2)
-	)
-	cave_container.add_child(top_wall)
-	cave_segments.append(top_wall)
+	# Ensure minimum opening and keep on screen
+	opening_height = max(opening_height, 80)  # Minimum playable space
+	center_y = clamp(center_y, opening_height/2 + 20, CAVE_HEIGHT - opening_height/2 - 20)
 
-	# Create bottom wall
-	var bottom_wall = create_wall_segment(
-		Vector2(x_position, target_center + opening_height / 2),
-		Vector2(segment_width, CAVE_HEIGHT - (target_center + opening_height / 2))
-	)
-	cave_container.add_child(bottom_wall)
-	cave_segments.append(bottom_wall)
+	# Calculate top and bottom points
+	var top_y = center_y - opening_height / 2
+	var bottom_y = center_y + opening_height / 2
 
-	# Maybe spawn a coin
+	# Store points for wall building
+	cave_top_points.append(Vector2(x_position, top_y))
+	cave_bottom_points.append(Vector2(x_position, bottom_y))
+
+	# Always try to spawn coins in safe spots
 	if randf() < COIN_SPAWN_CHANCE:
-		spawn_coin(Vector2(x_position + 15, target_center))
+		spawn_coin(Vector2(x_position, center_y))
 
 	last_cave_x = x_position
 
-func create_wall_segment(pos: Vector2, size: Vector2) -> ColorRect:
-	"""Create a wall segment using a ColorRect"""
-	var wall = ColorRect.new()
-	wall.position = pos
-	wall.size = size
+func build_tunnel_walls():
+	"""Build continuous tunnel walls from points"""
+	# Clear existing walls
+	for segment in cave_segments:
+		if is_instance_valid(segment):
+			segment.queue_free()
+	cave_segments.clear()
+	
+	# Build top wall
+	if cave_top_points.size() > 1:
+		create_tunnel_wall(cave_top_points, true)
+	
+	# Build bottom wall  
+	if cave_bottom_points.size() > 1:
+		create_tunnel_wall(cave_bottom_points, false)
+
+func create_tunnel_wall(points: Array, is_top: bool):
+	"""Create a continuous wall from points"""
+	for i in range(points.size() - 1):
+		var start_point = points[i]
+		var end_point = points[i + 1]
+		
+		# Create wall segment between points
+		var wall_segment = create_wall_between_points(start_point, end_point, is_top)
+		cave_container.add_child(wall_segment)
+		cave_segments.append(wall_segment)
+
+func create_wall_between_points(start: Vector2, end: Vector2, is_top: bool) -> Polygon2D:
+	"""Create a wall segment between two points"""
+	var wall = Polygon2D.new()
 	wall.color = Color(0.3, 0.2, 0.1)  # Brown cave color
 	
-	# Add collision area
+	var points = PackedVector2Array()
+	
+	if is_top:
+		# Top wall extends from tunnel ceiling to screen top
+		points.append(Vector2(start.x, 0))
+		points.append(Vector2(end.x, 0))
+		points.append(Vector2(end.x, end.y))
+		points.append(Vector2(start.x, start.y))
+	else:
+		# Bottom wall extends from tunnel floor to screen bottom
+		points.append(Vector2(start.x, start.y))
+		points.append(Vector2(end.x, end.y))
+		points.append(Vector2(end.x, CAVE_HEIGHT))
+		points.append(Vector2(start.x, CAVE_HEIGHT))
+	
+	wall.polygon = points
+	
+	# Add collision using Area2D for detection
 	var area = Area2D.new()
 	var collision = CollisionShape2D.new()
-	var shape = RectangleShape2D.new()
-	shape.size = size
+	var shape = ConvexPolygonShape2D.new()
+	shape.points = points
 	collision.shape = shape
-	collision.position = size / 2  # Center the collision
-	
+
 	area.add_child(collision)
 	wall.add_child(area)
-	
+
 	# Connect collision signal
 	area.body_entered.connect(_on_wall_hit)
 	area.area_entered.connect(_on_wall_hit_area)
@@ -223,17 +273,35 @@ func create_coin(pos: Vector2) -> Control:
 
 func update_cave_generation():
 	"""Generate new cave segments as needed"""
+	var points_before = cave_top_points.size()
+
 	while last_cave_x < player.position.x + CAVE_WIDTH * 2:
-		generate_cave_segment(last_cave_x + 25)
+		generate_tunnel_points(last_cave_x + 25)
+
+	# Rebuild walls if we added new points
+	var points_after = cave_top_points.size()
+	if points_after > points_before:
+		build_tunnel_walls()
 
 func cleanup_old_segments():
 	"""Remove cave segments and coins that are off-screen"""
 	# Clean up cave segments
 	for i in range(cave_segments.size() - 1, -1, -1):
 		var segment = cave_segments[i]
-		if segment.position.x + segment.size.x < -100:
-			segment.queue_free()
-			cave_segments.remove_at(i)
+		if segment is Polygon2D:
+			# Get the rightmost x position from the polygon points
+			var rightmost_x = -999999
+			for point in segment.polygon:
+				rightmost_x = max(rightmost_x, segment.position.x + point.x)
+
+			if rightmost_x < -100:
+				segment.queue_free()
+				cave_segments.remove_at(i)
+		else:
+			# Fallback for other segment types
+			if segment.position.x < -100:
+				segment.queue_free()
+				cave_segments.remove_at(i)
 	
 	# Clean up coins
 	for i in range(coins.size() - 1, -1, -1):
