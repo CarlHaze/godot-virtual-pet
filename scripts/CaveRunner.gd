@@ -15,8 +15,10 @@ const COIN_SPAWN_CHANCE = 0.3
 @onready var cave_container = $GameArea/CaveContainer
 @onready var coins_container = $GameArea/CoinsContainer
 @onready var ui = $UI
-@onready var score_label = $UI/ScoreLabel
-@onready var game_over_panel = $UI/GameOverPanel
+@onready var score_label = $UI/HBoxContainer/ScoreLabel
+@onready var game_over_panel = $GameOverUI/GameOverPanel
+@onready var restart_button = $GameOverUI/GameOverPanel/ButtonContainer/RestartButton
+@onready var menu_button = $GameOverUI/GameOverPanel/ButtonContainer/MenuButton
 
 # Game state
 var score = 0
@@ -34,6 +36,17 @@ func _ready():
 	setup_game()
 	setup_noise()
 	generate_initial_cave()
+	connect_buttons()
+	
+func connect_buttons():
+	"""Connect button signals"""
+	if restart_button:
+		restart_button.pressed.connect(_on_restart_button_pressed)
+		print("Restart button connected")
+	
+	if menu_button:
+		menu_button.pressed.connect(_on_menu_button_pressed)
+		print("Menu button connected")
 	
 func setup_game():
 	"""Initialize the game"""
@@ -56,8 +69,8 @@ func setup_noise():
 
 func generate_initial_cave():
 	"""Generate the initial cave segments"""
-	for i in range(10):
-		generate_cave_segment(i * 50)
+	for i in range(20):
+		generate_cave_segment(i * 25)
 
 func _process(delta):
 	if is_game_over:
@@ -94,13 +107,13 @@ func handle_player_movement(delta):
 	"""Handle player movement with keyboard input"""
 	var movement = Vector2.ZERO
 	
-	if Input.is_action_pressed("ui_up") or Input.is_action_pressed("move_up"):
+	if Input.is_action_pressed("ui_up"):
 		movement.y -= 1
-	if Input.is_action_pressed("ui_down") or Input.is_action_pressed("move_down"):
+	if Input.is_action_pressed("ui_down"):
 		movement.y += 1
-	if Input.is_action_pressed("ui_left") or Input.is_action_pressed("move_left"):
+	if Input.is_action_pressed("ui_left"):
 		movement.x -= 1
-	if Input.is_action_pressed("ui_right") or Input.is_action_pressed("move_right"):
+	if Input.is_action_pressed("ui_right"):
 		movement.x += 1
 		
 	# Normalize diagonal movement
@@ -116,15 +129,18 @@ func handle_player_movement(delta):
 
 func generate_cave_segment(x_position: float):
 	"""Generate a new cave segment at the given x position"""
-	var segment_width = 50
-	
+	var segment_width = 30  # Smaller segments for better continuity
+
 	# Use noise to vary cave opening
-	var noise_value = noise.get_noise_1d(x_position)
+	var noise_value = noise.get_noise_1d(x_position * 0.01)  # Scale noise input
 	var opening_height = MIN_OPENING + (noise_value + 1.0) * 0.5 * (MAX_OPENING - MIN_OPENING)
-	
+
 	# Smooth transition from previous segment
-	var target_center = CAVE_HEIGHT / 2 + noise.get_noise_1d(x_position * 0.3) * 60
-	
+	var target_center = CAVE_HEIGHT / 2 + noise.get_noise_1d(x_position * 0.005) * 40  # Reduced multiplier
+
+	# Ensure we don't go too far from center
+	target_center = clamp(target_center, opening_height/2 + 20, CAVE_HEIGHT - opening_height/2 - 20)
+
 	# Create top wall
 	var top_wall = create_wall_segment(
 		Vector2(x_position, 0),
@@ -132,7 +148,7 @@ func generate_cave_segment(x_position: float):
 	)
 	cave_container.add_child(top_wall)
 	cave_segments.append(top_wall)
-	
+
 	# Create bottom wall
 	var bottom_wall = create_wall_segment(
 		Vector2(x_position, target_center + opening_height / 2),
@@ -140,11 +156,11 @@ func generate_cave_segment(x_position: float):
 	)
 	cave_container.add_child(bottom_wall)
 	cave_segments.append(bottom_wall)
-	
+
 	# Maybe spawn a coin
 	if randf() < COIN_SPAWN_CHANCE:
-		spawn_coin(Vector2(x_position + 25, target_center))
-	
+		spawn_coin(Vector2(x_position + 15, target_center))
+
 	last_cave_x = x_position
 
 func create_wall_segment(pos: Vector2, size: Vector2) -> ColorRect:
@@ -199,16 +215,16 @@ func create_coin(pos: Vector2) -> Control:
 	area.add_child(collision)
 	coin.add_child(area)
 	
-	# Connect collection signal
-	area.body_entered.connect(_on_coin_collected)
-	area.area_entered.connect(_on_coin_collected_area)
+	# Connect collection signal with coin reference
+	area.body_entered.connect(_on_coin_collected.bind(coin))
+	area.area_entered.connect(_on_coin_collected_area.bind(coin))
 	
 	return coin
 
 func update_cave_generation():
 	"""Generate new cave segments as needed"""
 	while last_cave_x < player.position.x + CAVE_WIDTH * 2:
-		generate_cave_segment(last_cave_x + 50)
+		generate_cave_segment(last_cave_x + 25)
 
 func cleanup_old_segments():
 	"""Remove cave segments and coins that are off-screen"""
@@ -242,21 +258,32 @@ func _on_wall_hit_area(area):
 	if area.get_parent() == player:
 		game_over()
 
-func _on_coin_collected(body):
+func _on_coin_collected(body, coin):
 	"""Handle coin collection"""
 	if body == player:
-		collect_coin_effect()
+		collect_coin_effect(coin)
 
-func _on_coin_collected_area(area):
+func _on_coin_collected_area(area, coin):
 	"""Handle coin collection with area"""
 	if area.get_parent() == player:
-		collect_coin_effect()
+		collect_coin_effect(coin)
 
-func collect_coin_effect():
+func collect_coin_effect(coin):
 	"""Handle coin collection effects"""
+	if not coin:
+		return
+
 	score += 10
 	update_score_display()
-	# TODO: Add particle effect or sound
+
+	# Remove from coins array
+	var coin_index = coins.find(coin)
+	if coin_index != -1:
+		coins.remove_at(coin_index)
+
+	# Remove from scene
+	coin.queue_free()
+	print("Coin collected! Score: ", score)
 
 func update_score_display():
 	"""Update the score display"""
@@ -297,5 +324,6 @@ func _on_restart_button_pressed():
 
 func _on_menu_button_pressed():
 	"""Handle menu button press - return to main game"""
-	# TODO: Connect this to your main game scene
+	print("Menu button pressed - returning to main game")
+	# Return to your main pet game scene
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
